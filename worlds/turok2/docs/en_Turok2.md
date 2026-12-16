@@ -63,7 +63,7 @@ This is highly recommended to keep on if you are playing in a multiworld. If you
 
 When first spawning into a map, or picking up an item, it will show you how many checks are left there. There are two menus you can use to track progress as well:
 - While not scoping, press **zoom out** to open a UI where you can see your inventory progress. You can also click the "Warp to Hub" button to return to the hub, or the "Warp to Boss" button to warp to the boss/totem of the current level (if you've been there before).
-- While not scoping, press **zoon in** to show a quick summary of the map/level you are on.
+- While not scoping, press **zoom in** to show a quick summary of the map/level you are on.
 
 These are important, because **the randomizer breaks the in-game inventory screen.** It will not accurately show your progress.
 
