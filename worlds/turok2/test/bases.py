@@ -4,6 +4,8 @@ from worlds.turok2 import Turok2World
 from dataclasses import dataclass
 
 class Turok2LevelMixin:
+    level_to_exclude: ClassVar[int]
+
     LEVEL_NUMBER_TO_NAME: dict[int, str] = {
         1: "Port of Adia",
         2: "River of Souls",
@@ -14,10 +16,10 @@ class Turok2LevelMixin:
     }
 
     @classmethod
-    def get_excluded_levels(cls, level_to_exclude: int) -> list[str]:
+    def get_excluded_levels(cls) -> list[str]:
         excluded_levels = []
-        if level_to_exclude != 0:
-            excluded_levels = [cls.LEVEL_NUMBER_TO_NAME[level_to_exclude]]
+        if cls.level_to_exclude != 0:
+            excluded_levels = [cls.LEVEL_NUMBER_TO_NAME[cls.level_to_exclude]]
         return excluded_levels
 
 class Turok2TestBase(WorldTestBase):
@@ -27,13 +29,13 @@ class Turok2TestBase(WorldTestBase):
 class Turok2TalismanTestBase(Turok2LevelMixin, WorldTestBase):
     game = "Turok 2"
     world = Turok2World
-    level_to_exclude: ClassVar[int]
 
     @dataclass
     class TalismanLocationData:
         vanilla_item: str
         level: int
 
+    # TODO: refactor - key by level number and include the feather location too so we can check that
     TALISMAN_LOCATION_DATA: dict[str, TalismanLocationData] = {
         "[2-8] Talisman - Leap of Faith": TalismanLocationData("Leap of Faith", 2),
         "[3-6] Talisman - Breath of Life": TalismanLocationData("Breath of Life", 3),

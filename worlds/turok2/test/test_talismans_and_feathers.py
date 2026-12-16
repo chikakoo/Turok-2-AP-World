@@ -1,4 +1,3 @@
-from typing import ClassVar
 from .bases import Turok2TestBase, Turok2TalismanTestBase
 from ..options import RandomizeTalismans
 from test.param import classvar_matrix
@@ -7,7 +6,6 @@ from test.param import classvar_matrix
 class TestVanillaInPoolIfLevelExcludedTalismans(Turok2TalismanTestBase):
     """ Tests RandomizeTalismans.option_vanilla_in_pool_if_level_excluded """
     run_default_tests = False
-    level_to_exclude: ClassVar[int]
     options = {
         "starting_levels": ["Random"],
         "randomize_talismans": RandomizeTalismans.option_vanilla_in_pool_if_level_excluded,
@@ -16,7 +14,7 @@ class TestVanillaInPoolIfLevelExcludedTalismans(Turok2TalismanTestBase):
 
     @classmethod
     def setUpClass(cls) -> None:
-        cls.options["excluded_levels"] = cls.get_excluded_levels(cls.level_to_exclude)
+        cls.options["excluded_levels"] = cls.get_excluded_levels()
 
     def test_talisman_vanilla_in_pool_if_level_excluded_talismans(self) -> None:
         with self.subTest("Each talisman should be in its vanilla location"):
@@ -28,7 +26,6 @@ class TestVanillaInPoolIfLevelExcludedTalismans(Turok2TalismanTestBase):
 class TestVanillaStartWithIfLevelExcludedTalismans(Turok2TalismanTestBase):
     """ Tests RandomizeTalismans.option_vanilla_in_pool_if_level_excluded """
     run_default_tests = False
-    level_to_exclude: ClassVar[int]
     options = {
         "starting_levels": ["Random"],
         "excluded_levels": [],
@@ -38,7 +35,7 @@ class TestVanillaStartWithIfLevelExcludedTalismans(Turok2TalismanTestBase):
 
     @classmethod
     def setUpClass(cls) -> None:
-        cls.options["excluded_levels"] = cls.get_excluded_levels(cls.level_to_exclude)
+        cls.options["excluded_levels"] = cls.get_excluded_levels()
 
     def test_talisman_vanilla_start_with_if_level_excluded_talismans(self) -> None:
         with self.subTest("Each talisman should be in its vanilla location"):
@@ -56,7 +53,6 @@ class TestVanillaStartWithIfLevelExcludedTalismans(Turok2TalismanTestBase):
 class TestShuffleInPoolIfLevelExcludedTalismans(Turok2TalismanTestBase):
     """ Tests RandomizeTalismans.option_shuffle_in_pool_if_level_excluded """
     run_default_tests = False
-    level_to_exclude: ClassVar[int]
     options = {
         "starting_levels": ["Random"],
         "excluded_levels": [],
@@ -66,7 +62,7 @@ class TestShuffleInPoolIfLevelExcludedTalismans(Turok2TalismanTestBase):
 
     @classmethod
     def setUpClass(cls) -> None:
-        cls.options["excluded_levels"] = cls.get_excluded_levels(cls.level_to_exclude)
+        cls.options["excluded_levels"] = cls.get_excluded_levels()
 
     def test_talisman_shuffle_in_pool_if_level_excluded_talismans(self) -> None:
         with self.subTest("Each talisman location should contain a talisman"):
@@ -78,7 +74,6 @@ class TestShuffleInPoolIfLevelExcludedTalismans(Turok2TalismanTestBase):
 class TestShuffleStartWithIfLevelExcludedTalismans(Turok2TalismanTestBase):
     """ Tests RandomizeTalismans.option_shuffle_start_with_if_level_excluded """
     run_default_tests = False
-    level_to_exclude: ClassVar[int]
     options = {
         "starting_levels": ["Random"],
         "excluded_levels": [],
@@ -88,7 +83,7 @@ class TestShuffleStartWithIfLevelExcludedTalismans(Turok2TalismanTestBase):
 
     @classmethod
     def setUpClass(cls) -> None:
-        cls.options["excluded_levels"] = cls.get_excluded_levels(cls.level_to_exclude)
+        cls.options["excluded_levels"] = cls.get_excluded_levels()
 
     def test_talisman_shuffle_start_with_if_level_excluded_talismans(self) -> None:
         with self.subTest("Each talisman location should contain a talisman"):
@@ -111,3 +106,12 @@ class TestShuffleStartWithIfLevelExcludedTalismans(Turok2TalismanTestBase):
                 self.assertTrue(self.count(unaccounted_for_talismans[0]))
             else:
                 self.assertEqual(len(unaccounted_for_talismans), 0)
+
+# Eagle feather tests: On = vanilla locations, Off = they should be in the pool
+
+# @classvar_matrix(level_to_exclude = range(0, 6))
+# class TestRandomizeEagleFeathers(Turok2TalismanTestBase):
+#     @classmethod
+#     def setUpClass(cls) -> None:
+#         cls.options["excluded_levels"] = cls.get_excluded_levels()
+
