@@ -1,81 +1,96 @@
+import unittest
 from typing import ClassVar
 from test.bases import WorldTestBase
 from worlds.turok2 import Turok2World
+from worlds.turok2.constants import *
 from dataclasses import dataclass
 
 class Turok2LevelMixin:
     level_to_exclude: ClassVar[int]
 
-    LEVEL_NUMBER_TO_NAME: dict[int, str] = {
-        1: "Port of Adia",
-        2: "River of Souls",
-        3: "Death Marshes",
-        4: "Lair of the Blind Ones",
-        5: "Hive of the Mantids",
-        6: "Primagen's Lightship"
-    }
+
 
     @classmethod
     def get_excluded_levels(cls) -> list[str]:
         excluded_levels = []
         if cls.level_to_exclude != 0:
-            excluded_levels = [cls.LEVEL_NUMBER_TO_NAME[cls.level_to_exclude]]
+            excluded_levels = [LEVEL_NUMBER_TO_NAME[cls.level_to_exclude]]
         return excluded_levels
 
 class Turok2TestBase(WorldTestBase):
     game = "Turok 2"
     world = Turok2World
+    run_default_tests = False
 
-class Turok2TalismanTestBase(Turok2LevelMixin, WorldTestBase):
-    game = "Turok 2"
-    world = Turok2World
+    def assert_item_in_pool(self, item):
+        self.assertTrue(self.get_items_by_name(item), f"{item} is not in the item pool.")
+
+    def assert_location_has_item(self, location_name: str, item: str) -> None:
+        location = self.world.get_location(location_name)
+        self.assertEqual(location.item.name, item, f"{location.item.name} does not contain the expected {item}")
+
+class Turok2TalismanAndFeatherTestBase(Turok2LevelMixin, Turok2TestBase):
+    @classmethod
+    def setUpClass(cls) -> None:
+        """ Sets up the excluded levels for each test. """
+        if cls is Turok2TalismanAndFeatherTestBase:
+            raise unittest.SkipTest("No running tests on Turok2TalismanAndFeatherTestBase import.")
+
+        if hasattr(cls, "level_to_exclude"):
+            cls.options["excluded_levels"] = cls.get_excluded_levels()
+
+        super().setUpClass()
 
     @dataclass
-    class TalismanLocationData:
-        vanilla_item: str
+    class TalismanAndFeatherLocationData:
         level: int
+        talisman: str
+        talisman_location: str
+        feather_location: str
 
-    # TODO: refactor - key by level number and include the feather location too so we can check that
-    TALISMAN_LOCATION_DATA: dict[str, TalismanLocationData] = {
-        "[2-8] Talisman - Leap of Faith": TalismanLocationData("Leap of Faith", 2),
-        "[3-6] Talisman - Breath of Life": TalismanLocationData("Breath of Life", 3),
-        "[4-2] Talisman - Heart of Fire": TalismanLocationData("Heart of Fire", 4),
-        "[5-6] Talisman - Whispers": TalismanLocationData("Whispers", 5),
-        "[6-4b] Talisman - Eye of Truth": TalismanLocationData("Eye of Truth", 6)
-    }
+        @property
+        def feather(self) -> str:
+            return f"Level {self.level} Eagle Feather"
+
+    TALISMAN_AND_FEATHER_LOCATION_DATA: list[TalismanAndFeatherLocationData] = [
+        TalismanAndFeatherLocationData(2, "Leap of Faith", LOCATION_LEAP_OF_FAITH, LOCATION_LEVEL_2_FEATHER),
+        TalismanAndFeatherLocationData(3, "Breath of Life", LOCATION_BREATH_OF_LIFE, LOCATION_LEVEL_3_FEATHER),
+        TalismanAndFeatherLocationData(4, "Heart of Fire", LOCATION_HEART_OF_FIRE, LOCATION_LEVEL_4_FEATHER),
+        TalismanAndFeatherLocationData(5, "Whispers", LOCATION_WHISPERS, LOCATION_LEVEL_5_FEATHER),
+        TalismanAndFeatherLocationData(6, "Eye of Truth", LOCATION_EYE_OF_TRUTH, LOCATION_LEVEL_6_FEATHER)
+    ]
 
     def assert_talisman_is_vanilla(self, level_to_exclude: int) -> None:
         """
         Tests that the locations all contain the vanilla talismans.
         Any levels that are excluded should not have their matching locations.
         """
-        for talisman_location, talisman_data in self.TALISMAN_LOCATION_DATA.items():
-            if level_to_exclude == talisman_data.level:
-                self.assertRaises(KeyError, self.world.get_location, talisman_location)
+        for data in self.TALISMAN_AND_FEATHER_LOCATION_DATA:
+            if level_to_exclude == data.level:
+                self.assertRaises(KeyError, self.world.get_location, data.talisman_location)
             else:
-                test_loc = self.world.get_location(talisman_location)
-                self.assertEqual(test_loc.item.name, talisman_data.vanilla_item)
+                self.assert_location_has_item(data.talisman_location, data.talisman)
 
     def assert_talisman_is_shuffled(self, level_to_exclude: int) -> None:
         """
         Tests that the locations are any of the talismans.
         Any levels that are excluded should not have their matching locations.
         """
-        talismans = [talisman_data.vanilla_item for talisman_data in self.TALISMAN_LOCATION_DATA.values()]
-        for talisman_location, talisman_data in self.TALISMAN_LOCATION_DATA.items():
-            if level_to_exclude == talisman_data.level:
-                self.assertRaises(KeyError, self.world.get_location, talisman_location)
+        talismans = [data.talisman for data in self.TALISMAN_AND_FEATHER_LOCATION_DATA]
+        for data in self.TALISMAN_AND_FEATHER_LOCATION_DATA:
+            if level_to_exclude == data.level:
+                self.assertRaises(KeyError, self.world.get_location, data.talisman_location)
             else:
-                test_loc = self.world.get_location(talisman_location)
-                self.assertIn(test_loc.item.name, talismans)
+                test_loc = self.world.get_location(data.talisman_location)
+                self.assertIn(test_loc.item.name, talismans, f"Expected a talisman, but got {test_loc.item.name}")
 
     def assert_talisman_requires_feather(self, level_to_exclude: int) -> None:
         """
         Tests that the locations all require the appropriate eagle feather.
         Any levels that are excluded should not have their matching locations.
         """
-        for talisman_location, talisman_data in self.TALISMAN_LOCATION_DATA.items():
-            if level_to_exclude == talisman_data.level:
-                self.assertRaises(KeyError, self.world.get_location, talisman_location)
+        for data in self.TALISMAN_AND_FEATHER_LOCATION_DATA:
+            if level_to_exclude == data.level:
+                self.assertRaises(KeyError, self.world.get_location, data.talisman_location)
             else:
-                self.assertAccessDependency([talisman_location], [[f"Level {talisman_data.level} Eagle Feather"]])
+                self.assertAccessDependency([data.talisman_location], [[f"Level {data.level} Eagle Feather"]])

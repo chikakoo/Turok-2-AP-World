@@ -5,6 +5,7 @@ from typing import TYPE_CHECKING, Iterable
 from BaseClasses import Item
 from .options import NukeBehavior, PrimagenGoal, RandomizePrimagenKeys, RandomizeTalismans, RandomizeMissionItems, \
     FillerDistribution, EnemySouls, LevelUnlockMethod, JumpThroughLava, RemoteTrapSetting
+from .constants import *
 from collections import Counter
 
 if TYPE_CHECKING:
@@ -403,171 +404,171 @@ def handle_vanilla_locations(world: Turok2World, talisman_map: dict[str, int]) -
     if 1 not in world.excluded_levels:
         if place_mission_items:
             place_items_of_type(world, "Power Cell", [
-                "[1-1] Inside - Power Cell",
-                "[1-3] Single Ship - Power Cell",
-                "[1-3] Two Ships - Power Cell"
+                LOCATION_1_1_POWER_CELL,
+                LOCATION_1_3_SINGLE_SHIP_POWER_CELL,
+                LOCATION_1_3_TWO_SHIPS_POWER_CELL
             ])
             
         if place_primagen_keys:
-            world.get_location("[1-4] Primagen Key Leap - Primagen Key") \
+            world.get_location(LOCATION_PRIMAGEN_KEY_1) \
                 .place_locked_item(world.create_item("Primagen Key 1"))
 
     if 2 not in world.excluded_levels:
         if place_mission_items:
             place_items_of_type(world, "Gate Key", [
-                "[2-4] Outside Gate Key Door - Right Gate Key",
-                "[2-4] Outside Gate Key Door - Left Gate Key"
+                LOCATION_2_4_RIGHT_GATE_KEY,
+                LOCATION_2_4_LEFT_GATE_KEY
             ])
             place_items_of_type(world, "Graveyard Key", [
-                "[2-GY3] Area 3 - Right Graveyard Key",
-                "[2-GY3] Area 3 - Left Graveyard Key"
+                LOCATION_2_GY3_RIGHT_GRAVEYARD_KEY,
+                LOCATION_2_GY3_LEFT_GRAVEYARD_KEY
             ])
             
         if place_feathers:
-            world.get_location("[2-8] Feather Ledge - Eagle Feather") \
+            world.get_location(LOCATION_LEVEL_2_FEATHER) \
                 .place_locked_item(world.create_item("Level 2 Eagle Feather"))
         
         if place_talismans:
-            world.get_location("[2-8] Talisman - Leap of Faith") \
+            world.get_location(LOCATION_LEAP_OF_FAITH) \
                 .place_locked_item(world.create_item(talisman_level_to_name[2]))
             
         if place_primagen_keys:
-            world.get_location("[2-8] Primagen Key River Leaps - Primagen Key") \
+            world.get_location(LOCATION_PRIMAGEN_KEY_2) \
                 .place_locked_item(world.create_item("Primagen Key 2"))
 
     if 3 not in world.excluded_levels:
         if place_mission_items:
             place_items_of_type(world, "L3 Satchel Charge", [
-                "[3-1] Prisoner - Satchel Charge",
-                "[3-4a] Ammo Storage - Satchel Charge",
-                "[3-6] Talisman Portal Wall - Satchel Charge on Cell"
+                LOCATION_3_1_SATCHEL_CHARGE,
+                LOCATION_3_4a_SATCHEL_CHARGE,
+                LOCATION_3_6_SATCHEL_CHARGE
             ])
                     
         if place_feathers:
-            world.get_location("[3-6] Talisman Portal Wall - Eagle Feather") \
+            world.get_location(LOCATION_LEVEL_3_FEATHER) \
                 .place_locked_item(world.create_item("Level 3 Eagle Feather"))
         
         if place_talismans:
-            world.get_location("[3-6] Talisman - Breath of Life") \
+            world.get_location(LOCATION_BREATH_OF_LIFE) \
                 .place_locked_item(world.create_item(talisman_level_to_name[3]))
             
         if place_primagen_keys:
-            world.get_location("[3-3] Primagen Key - Primagen Key") \
+            world.get_location(LOCATION_PRIMAGEN_KEY_3) \
                 .place_locked_item(world.create_item("Primagen Key 3"))
             
     if 4 not in world.excluded_levels:
         if place_mission_items:
             place_items_of_type(world, "L4 Satchel Charge", [
-                "[4-4] Water Bridges - Satchel Charge on Platform",
-                "[4-5] Water Room 3 - Satchel Charge in Tunnel",
-                "[4-8a] After Level Key Trap - Satchel Charge"
+                LOCATION_4_4_SATCHEL_CHARGE,
+                LOCATION_4_5_SATCHEL_CHARGE,
+                LOCATION_4_8a_SATCHEL_CHARGE
             ])
             place_items_of_type(world, "Cave Door Key", [
-                "[4-1] Whispers Drop - Cave Door Key",
-                "[4-3] Water Path - Cave Door Key",
-                "[4-4] Switch on Platform - Cave Door Key",
-                "[4-V2] Above Vent - Cave Door Key",
-                "[4-8a] Blue Cave Door Key Path - Cave Door Key",
-                "[4-V3] Huts Left - Cave Door Key",
-                "[4-V3] Huts Right - Cave Door Key"
+                LOCATION_4_1_CAVE_DOOR_KEY,
+                LOCATION_4_3_CAVE_DOOR_KEY,
+                LOCATION_4_4_CAVE_DOOR_KEY,
+                LOCATION_4_V2_CAVE_DOOR_KEY,
+                LOCATION_4_8a_CAVE_DOOR_KEY,
+                LOCATION_4_V3_LEFT_CAVE_DOOR_KEY,
+                LOCATION_4_V3_RIGHT_CAVE_DOOR_KEY
             ])
                     
         if place_feathers:
-            world.get_location("[4-4] Top - Eagle Feather") \
+            world.get_location(LOCATION_LEVEL_4_FEATHER) \
                 .place_locked_item(world.create_item("Level 4 Eagle Feather"))
             
         if place_talismans:
-            world.get_location("[4-2] Talisman - Heart of Fire") \
+            world.get_location(LOCATION_HEART_OF_FIRE) \
                 .place_locked_item(world.create_item(talisman_level_to_name[4]))
             
         if place_primagen_keys:
-            world.get_location("[4-1] Primagen Key - Primagen Key") \
+            world.get_location(LOCATION_PRIMAGEN_KEY_4) \
             .place_locked_item(world.create_item("Primagen Key 4"))
 
         # Cave door key events will always exist if this level is included
         place_items_of_type(world, "Cave Door Key Used", [
-            "[4-1] Whispers Drop - Unlock Cave Door",
-            "[4-3] Cave Door - Unlock Cave Door",
-            "[4-V1] Start - Unlock Cave Door",
-            "[4-6a] Start - Unlock Cave Door",
-            "[4-8a] Blue Cave Ledges 2 - Unlock Cave Door",
-            "[4-V3] At Cave Door - Unlock Cave Door Left",
-            "[4-V3] At Cave Door - Unlock Cave Door Right"
+            LOCATION_4_1_UNLOCK_CAVE_DOOR,
+            LOCATION_4_3_UNLOCK_CAVE_DOOR,
+            LOCATION_4_V1_UNLOCK_CAVE_DOOR,
+            LOCATION_4_6a_UNLOCK_CAVE_DOOR,
+            LOCATION_4_8a_UNLOCK_CAVE_DOOR,
+            LOCATION_4_V3_LEFT_UNLOCK_CAVE_DOOR,
+            LOCATION_4_V3_RIGHT_UNLOCK_CAVE_DOOR
         ])
             
     if 5 not in world.excluded_levels:
         if place_mission_items:
             place_items_of_type(world, "L5 Satchel Charge", [
-                "[5-9] Exit Room Ground - Satchel Charge Behind Pillar",
-                "[5-9] Exit Room Ground - Satchel Charge by Exit 1",
-                "[5-9] Exit Room Ground - Satchel Charge by Exit 2",
-                "[5-9] Exit Room Water Warp Catwalks - Satchel Charge"
+                LOCATION_5_9_PILLAR_SATCHEL_CHARGE,
+                LOCATION_5_9_EXIT_1_SATCHEL_CHARGE,
+                LOCATION_5_9_EXIT_2_SATCHEL_CHARGE,
+                LOCATION_5_9_CATWALKS_SATCHEL_CHARGE
             ])
                     
         if place_feathers:
-            world.get_location("[5-6] Feather - Eagle Feather") \
+            world.get_location(LOCATION_LEVEL_5_FEATHER) \
                 .place_locked_item(world.create_item("Level 5 Eagle Feather"))
             
         if place_talismans:
-            world.get_location("[5-6] Talisman - Whispers") \
+            world.get_location(LOCATION_WHISPERS) \
                 .place_locked_item(world.create_item(talisman_level_to_name[5]))
             
         if place_primagen_keys:
-            world.get_location("[5-10] Eye of Truth Path - Primagen Key") \
+            world.get_location(LOCATION_PRIMAGEN_KEY_5) \
                 .place_locked_item(world.create_item("Primagen Key 5"))
     
     if 6 not in world.excluded_levels:
         if place_mission_items:
             place_items_of_type(world, "Ion Capacitor", [
-                "[6-1] Fan - Ion Capacitor",
-                "[6-1] Catwalks - Ion Capacitor 1",
-                "[6-1] Catwalks - Ion Capacitor 2",
-                "[6-1] Whispers Jump - Ion Capacitor",
-                "[6-2a] Laser Fans - Ion Capacitor",
-                "[6-2a] After Sewers - Ion Capacitor",
-                "[6-2b] Laser Pit Timed Door - Ion Capacitor 1",
-                "[6-2b] Laser Pit Timed Door - Ion Capacitor 2",
-                "[6-3a] Laser - Ion Capacitor",
-                "[6-3a] Door Trap - Ion Capacitor",
-                "[6-3b] Timed Room 1 - Ion Capacitor",
-                "[6-3b] Timed Room 2 - Ion Capacitor",
-                "[6-4a] Switch Loop Back - Ion Capacitor",
-                "[6-4b] Top - Ion Capacitor",
-                "[6-4c] Outer Path - Ion Capacitor",
-                "[6-4d] Generator - Ion Capacitor"
+                LOCATION_6_1_FAN_CAPACITOR,
+                LOCATION_6_1_CATWALKS_1_CAPACITOR,
+                LOCATION_6_1_CATWALKS_2_CAPACITOR,
+                LOCATION_6_1_WHISPERS_CAPACITOR,
+                LOCATION_6_2a_FANS_CAPACITOR,
+                LOCATION_6_2a_AFTER_SEWERS,
+                LOCATION_6_2b_TIMED_DOOR_1_CAPACITOR,
+                LOCATION_6_2b_TIMED_DOOR_2_CAPACITOR,
+                LOCATION_6_3a_LASER_CAPACITOR,
+                LOCATION_6_3a_DOOR_TRAP_CAPACITOR,
+                LOCATION_6_3b_TIMED_ROOM_1_CAPACITOR,
+                LOCATION_6_3b_TIMED_ROOM_2_CAPACITOR,
+                LOCATION_6_4a_CAPACITOR,
+                LOCATION_6_4b_CAPACITOR,
+                LOCATION_6_4c_CAPACITOR,
+                LOCATION_6_4d_CAPACITOR
             ])
             place_items_of_type(world, "Blue Laser Cell", [
-                "[6-4c] Center - Blue Laser Cell 1",
-                "[6-4c] Center - Blue Laser Cell 2",
-                "[6-4d] Left Fork - Blue Laser Cell 1",
-                "[6-4d] Left Fork - Blue Laser Cell 2"
+                LOCATION_6_4c_BLUE_LASER_CELL_1,
+                LOCATION_6_4c_BLUE_LASER_CELL_2,
+                LOCATION_6_4d_BLUE_LASER_CELL_1,
+                LOCATION_6_4d_BLUE_LASER_CELL_2
             ])
             place_items_of_type(world, "Red Laser Cell", [
-                "[6-4d] Fork - Red Laser Cell 1",
-                "[6-4d] Fork - Red Laser Cell 2",
-                "[6-4d] Generator - Red Laser Cell 1",
-                "[6-4d] Generator - Red Laser Cell 2"
+                LOCATION_6_4_FORK_RED_LASER_CELL_1,
+                LOCATION_6_4_FORK_RED_LASER_CELL_2,
+                LOCATION_6_4_GENERATOR_RED_LASER_CELL_1,
+                LOCATION_6_4_GENERATOR_RED_LASER_CELL_2
             ])
 
         if place_feathers:
-            world.get_location("[6-4c] Outer Path - Eagle Feather") \
+            world.get_location(LOCATION_LEVEL_6_FEATHER) \
                 .place_locked_item(world.create_item("Level 6 Eagle Feather"))
             
         if place_talismans:
-            world.get_location("[6-4b] Talisman - Eye of Truth") \
+            world.get_location(LOCATION_EYE_OF_TRUTH) \
                 .place_locked_item(world.create_item(talisman_level_to_name[6]))
             
         if place_primagen_keys:
-            world.get_location("[6-Hub] Center - Primagen Key") \
+            world.get_location(LOCATION_PRIMAGEN_KEY_6) \
                 .place_locked_item(world.create_item("Primagen Key 6"))
             
         # Create locked items for the level 6 switches if not randomized so they can still be tracked
         if not world.options.randomize_switches:
             place_items_of_type(world, "Primagen Key Switch Pressed", [
-                "[6-1] Whispers - Primagen Key Switch",
-                "[6-2a] Eye of Truth - Primagen Key Switch",
-                "[6-3b] Leap - Primagen Key Switch",
-                "[6-4d] Generator in River - Primagen Key Switch"
+                LOCATION_6_1_PRIMAGEN_KEY_SWITCH,
+                LOCATION_6_2a_PRIMAGEN_KEY_SWITCH,
+                LOCATION_6_3b_PRIMAGEN_KEY_SWITCH,
+                LOCATION_6_4d_PRIMAGEN_KEY_SWITCH
             ])
 
 def prepare_weights(pairs: Iterable[tuple]) -> tuple[list, list[int]]:
