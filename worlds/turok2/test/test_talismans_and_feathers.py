@@ -87,6 +87,17 @@ class TestShuffleStartWithIfLevelExcludedTalismans(Turok2TalismanAndFeatherTestB
             else:
                 self.assertEqual(len(unaccounted_for_talismans), 0)
 
+class TestInPool(Turok2TalismanAndFeatherTestBase):
+    """ Tests RandomizeTalismans.option_in_pool """
+    options = {
+        "excluded_levels": [],
+        "randomize_talismans": RandomizeTalismans.option_in_pool
+    }
+
+    def test_talisman_in_pool(self) -> None:
+        for data in self.TALISMAN_AND_FEATHER_LOCATION_DATA:
+            self.assert_item_in_pool(data.talisman)
+
 class TestRandomizeEagleFeathersOn(Turok2TalismanAndFeatherTestBase):
     """ Tests when feathers are randomized. """
     options = {

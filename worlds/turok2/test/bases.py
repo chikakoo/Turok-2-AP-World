@@ -1,14 +1,12 @@
 import unittest
 from typing import ClassVar
 from test.bases import WorldTestBase
-from worlds.turok2 import Turok2World
-from worlds.turok2.constants import *
+from .. import Turok2World
+from ..constants import *
 from dataclasses import dataclass
 
 class Turok2LevelMixin:
     level_to_exclude: ClassVar[int]
-
-
 
     @classmethod
     def get_excluded_levels(cls) -> list[str]:
@@ -22,8 +20,12 @@ class Turok2TestBase(WorldTestBase):
     world = Turok2World
     run_default_tests = False
 
-    def assert_item_in_pool(self, item):
-        self.assertTrue(self.get_items_by_name(item), f"{item} is not in the item pool.")
+    def assert_item_in_pool(self, item: str, count: int=1) -> None:
+        item_count = len(self.get_items_by_name(item))
+        self.assertEqual(item_count, count, f"{item} has {item_count}/{count} expected items in the pool.")
+
+    def assert_item_not_in_pool(self, item: str) -> None:
+        self.assertFalse(self.get_items_by_name(item), f"{item} is in the item pool when it shouldn't be.")
 
     def assert_location_has_item(self, location_name: str, item: str) -> None:
         location = self.world.get_location(location_name)
