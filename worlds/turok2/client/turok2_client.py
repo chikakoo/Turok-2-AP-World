@@ -128,6 +128,7 @@ class Turok2Context(SuperContext):
     def __init__(self, server_address, password):
         super().__init__(server_address, password)
         self.current_map_id = ""
+        self.ap_connected = False
 
         # 1: Our starting inventory is handled remotely
         # 0: We do NOT get sent items from our own world (as we'd get dups)
@@ -139,6 +140,11 @@ class Turok2Context(SuperContext):
             await super().server_auth(password_requested)
         await self.get_username()
         await self.send_connect(game=self.game)
+
+    async def connection_closed(self):
+        """ When the connection is closed, clear the flag so we stop processing outgoing items. """
+        await super(Turok2Context, self).connection_closed()
+        self.ap_connected = False
         
     # ======================
     # Game integration below
@@ -274,6 +280,10 @@ class Turok2Context(SuperContext):
         
         while True:
             try:
+                if self.disconnected_intentionally or not self.ap_connected:
+                    await asyncio.sleep(0.5)
+                    continue
+
                 if not self.is_ap_block_valid():
                     self.game_connected = False
                     raise Exception("AP block disappeared")
@@ -314,7 +324,7 @@ class Turok2Context(SuperContext):
         """
         The game will keep track of the goal and set it when reached.
         """
-        if not self.finished_game and self.read_int(APMemoryOffset.OUT_GOAL_REACHED) > 0:
+        if self.ap_connected and not self.finished_game and self.read_int(APMemoryOffset.OUT_GOAL_REACHED) > 0:
             await self.send_msgs([{"cmd": "StatusUpdate", "status": ClientStatus.CLIENT_GOAL}])
             self.finished_game = True
         
@@ -364,12 +374,13 @@ class Turok2Context(SuperContext):
         """
         Process a message from the game by:
         - Checking the OUT_STATUS - if not AP_PROCESSING, do nothing, as the game hasn't sent anything.
+        - Also do nothing if AP is no longer connected, or we may not process that the item was sent.
         - Writing the OUT_DATA so we have the data the game sent us.
         - Doing something based on the type
           - This will eventually send the info to AP that the check was received.
         - Setting AP_READY to OUT_STATUS to let the game know it can send something else.
         """
-        if self.read_int(APMemoryOffset.OUT_STATUS) != APStatus.AP_PROCESSING.value:
+        if self.read_int(APMemoryOffset.OUT_STATUS) != APStatus.AP_PROCESSING.value or not self.ap_connected:
             return
         
         msg_data = self.read_int(APMemoryOffset.OUT_DATA)
@@ -413,6 +424,7 @@ class Turok2Context(SuperContext):
         if cmd == "Connected":
             self.current_map_id = ""
             self.last_connected_validation_seed = args["slot_data"]["validation_seed"]
+            self.ap_connected = True
 
     def make_gui(self):
         """ Sets the client's title. """
