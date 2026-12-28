@@ -30,6 +30,7 @@ This includes changes in both the mod and AP world, in reverse order of releases
   - Ping the AP client (if not in offline mode) and display a disconnected message if it doesn't respond
   - Errors and warnings are now shown in color
 - Bug fixes:
+  - Stop processing outgoing items when the client is no longer connected to the server to fix potentially not sending checks in rare situations
   - Fixed the Mag 60 from not consuming extra ammo when holding down fire
   - Fade out randomized spawned enemies to not eat up the cap with corpses
   - Fixed the Universal Tracker addon commands not being available
