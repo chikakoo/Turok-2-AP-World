@@ -385,9 +385,13 @@ class Turok2Context(SuperContext):
         
         msg_data = self.read_int(APMemoryOffset.OUT_DATA)
         self.locations_checked.add(msg_data)
-        await self.check_locations([msg_data])
+        try:
+            await self.check_locations([msg_data])
+        except Exception:
+            print(f"Could not send location id (is the server down or not responding?): {msg_data}")
+            return
             
-        # Mark block ready for next message
+        # We succeeded in processing the message, so mark the block ready for the next message
         self.write_int(APMemoryOffset.OUT_STATUS, APStatus.AP_READY)
 
     async def process_current_map(self):
