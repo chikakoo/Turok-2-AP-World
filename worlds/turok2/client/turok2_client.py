@@ -156,7 +156,6 @@ class Turok2Context(SuperContext):
         self.deathlink_pending = False
         self.deathlink_just_toggled = False
         self.deathlink_client_override = False
-        self.ap_connected = False
         self.game_connected = False # Really, it's when AP Base isn't found
         self.last_connected_validation_seed = 0
 
@@ -174,7 +173,6 @@ class Turok2Context(SuperContext):
     async def connection_closed(self):
         """ When the connection is closed, clear the flag so we stop processing outgoing items. """
         await super(Turok2Context, self).connection_closed()
-        self.ap_connected = False
         
     # ======================
     # Game integration below
@@ -395,7 +393,7 @@ class Turok2Context(SuperContext):
         
         while True:
             try:
-                if self.disconnected_intentionally or not self.ap_connected:
+                if self.disconnected_intentionally:
                     await asyncio.sleep(0.5)
                     continue
 
@@ -448,7 +446,7 @@ class Turok2Context(SuperContext):
         """
         The game will keep track of the goal and set it when reached.
         """
-        if self.ap_connected and not self.finished_game and self.read_int(APMemoryOffset.OUT_GOAL_REACHED) > 0:
+        if not self.finished_game and self.read_int(APMemoryOffset.OUT_GOAL_REACHED) > 0:
             await self.send_msgs([{"cmd": "StatusUpdate", "status": ClientStatus.CLIENT_GOAL}])
             self.finished_game = True
         
@@ -507,18 +505,29 @@ class Turok2Context(SuperContext):
         
     async def process_outgoing_async(self) -> None:
         """
-        Process a message from the game by:
-        - Checking the OUT_STATUS - if not AP_PROCESSING, do nothing, as the game hasn't sent anything.
-        - Also do nothing if AP is no longer connected, or we may not process that the item was sent.
-        - Writing the OUT_DATA so we have the data the game sent us.
-        - Doing something based on the type
-          - This will eventually send the info to AP that the check was received.
-        - Setting AP_READY to OUT_STATUS to let the game know it can send something else.
+        Process a message from the game...
+        - Checks the OUT_STATUS. If not AP_PROCESSING, does nothing, as the game hasn't sent anything.
+        - Reads the AP id being checked from OUT_DATA.
+        - Acts on the current state:
+          - Server already sent the check: Set OUT_STATUS to AP_READY so the game can send more checks.
+          - Server check pending: Do nothing, as we are waiting.
+          - Else, sends the check to the server.
         """
-        if self.read_int(APMemoryOffset.OUT_STATUS) != APStatus.AP_PROCESSING.value or not self.ap_connected:
+        if self.read_int(APMemoryOffset.OUT_STATUS) != APStatus.AP_PROCESSING.value:
+            return
+
+        msg_data = self.read_int(APMemoryOffset.OUT_DATA)
+
+        # The server already sent the location, so mark the block ready for the next message
+        if msg_data in self.checked_locations:
+            self.write_int(APMemoryOffset.OUT_STATUS, APStatus.AP_READY)
+            return
+
+        # We sent the location and are waiting for the server to process it
+        if msg_data in self.locations_checked:
             return
         
-        msg_data = self.read_int(APMemoryOffset.OUT_DATA)
+        # Send the location to the server
         self.locations_checked.add(msg_data)
         try:
             await self.check_locations([msg_data])
@@ -526,9 +535,6 @@ class Turok2Context(SuperContext):
             self.print_error(f"Could not send location id (is the server down or not responding?): {msg_data}")
             return
             
-        # We succeeded in processing the message, so mark the block ready for the next message
-        self.write_int(APMemoryOffset.OUT_STATUS, APStatus.AP_READY)
-
     async def process_current_map_async(self) -> None:
         """
         Grabs the current map id and sends a message to trackers with the matching level name if it changed.
@@ -597,7 +603,6 @@ class Turok2Context(SuperContext):
                 async_start(self.update_death_link(self.deathlink_enabled))
 
             self.last_connected_validation_seed = args["slot_data"]["validation_seed"]
-            self.ap_connected = True
 
     def on_deathlink(self, data: dict):
         """If deathlink is enabled, sets the flag to send it to the game."""
