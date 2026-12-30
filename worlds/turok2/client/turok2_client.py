@@ -374,7 +374,7 @@ class Turok2Context(SuperContext):
         - Checks the OUT_STATUS. If not AP_PROCESSING, does nothing, as the game hasn't sent anything.
         - Reads the AP id being checked from OUT_DATA.
         - Acts on the current state:
-          - Server already sent the check: Set AP_READY to OUT_STATUS so the game can send more checks.
+          - Server already sent the check: Set OUT_STATUS to AP_READY so the game can send more checks.
           - Server check pending: Do nothing, as we are waiting.
           - Else, sends the check to the server.
         """

@@ -3,6 +3,9 @@ This includes changes in both the mod and AP world, in reverse order of releases
 
 ## v0.6.X
 
+### v0.6.3
+- Fixed potentially not sending checks when disconnected from the server by not sending the next check until the server has processed the previous one
+
 ### v0.6.2
 - Fixed a rare crash when killing certain enemies when they are about to throw a rock
 
